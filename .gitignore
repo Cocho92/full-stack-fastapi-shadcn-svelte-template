@@ -1,0 +1,15 @@
+.vscode/*
+!.vscode/extensions.json
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# SvelteKit
+.svelte-kit/
+build/
+!backend/app/email-templates/build/
+
+# Claude Code
+.claude/
