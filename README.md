@@ -194,18 +194,18 @@ copier copy /path/to/TemplateFastapiShadcnSvelte my-awesome-project --trust
 Once Copier finishes, run these commands inside the new project directory:
 
 ```bash
-# 1. Inicializar repositorio git
+# 1. Initialize git repository
 git init
 git add .
 git commit -m "chore: initial commit"
 
-# 2. Instalar dependencias del backend
+# 2. Install backend dependencies
 cd backend && uv sync
 
-# 3. Instalar dependencias del frontend
+# 3. Install frontend dependencies
 cd frontend && bun install
 
-# 4. Instalar pre-commit hooks (desde backend/)
+# 4. Install pre-commit hooks (from backend/)
 cd backend && uv run prek install -f
 ```
 

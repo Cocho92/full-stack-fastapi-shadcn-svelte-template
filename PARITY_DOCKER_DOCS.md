@@ -1,170 +1,170 @@
-# Auditoría de Paridad: Docker y Documentación (React → SvelteKit)
+# Parity Audit: Docker and Documentation (React → SvelteKit)
 
-## 1.6 — Resumen Ejecutivo
+## 1.6 — Executive Summary
 
-- **Paridad Docker:** ~99% (la única diferencia es `dist/` → `build/` en el Dockerfile del frontend — correcto por framework)
-- **Paridad Documentación:** ~95% → **99% post-corrección**
-- **Paridad CI/CD:** 100% (workflows idénticos)
+- **Docker Parity:** ~99% (the only difference is `dist/` → `build/` in the frontend Dockerfile — correct per framework)
+- **Documentation Parity:** ~95% → **99% post-fix**
+- **CI/CD Parity:** 100% (identical workflows)
 
-### Hallazgos priorizados (pre-corrección)
+### Prioritized Findings (pre-fix)
 
-1. ❌ `release-notes.md` faltaba en Svelte — requerido por el workflow `latest-changes.yml`
-2. ⚠️ `.dockerignore` del frontend no incluía `.svelte-kit` ni `build` (directorios específicos de SvelteKit)
-3. ⚠️ `frontend/README.md` faltaba la sección "Removing the frontend"
-4. ⚠️ `README.md` raíz no referenciaba `release-notes.md`
+1. ❌ `release-notes.md` was missing in Svelte — required by the `latest-changes.yml` workflow
+2. ⚠️ Frontend `.dockerignore` did not include `.svelte-kit` or `build` (SvelteKit-specific directories)
+3. ⚠️ `frontend/README.md` was missing the "Removing the frontend" section
+4. ⚠️ Root `README.md` did not reference `release-notes.md`
 
 ---
 
-## 1.1 — Inventario Docker
+## 1.1 — Docker Inventory
 
-| Recurso Docker | React | Svelte | Estado | Notas |
+| Docker Resource | React | Svelte | Status | Notes |
 |----------------|-------|--------|--------|-------|
-| `backend/Dockerfile` | ✅ Python 3.10 + uv | ✅ Python 3.10 + uv | ✅ Idéntico | |
-| `frontend/Dockerfile` | ✅ Bun + Nginx multi-stage | ✅ Bun + Nginx multi-stage | ✅ Adaptado | `dist/` → `build/` (output de SvelteKit adapter-static) |
-| `frontend/Dockerfile.playwright` | ✅ Playwright + Bun | ✅ Playwright + Bun | ✅ Idéntico | |
-| `compose.yml` | ✅ 5 servicios | ✅ 5 servicios | ✅ Idéntico | db, adminer, prestart, backend, frontend |
-| `compose.override.yml` | ✅ Dev overrides | ✅ Dev overrides | ✅ Idéntico | proxy, mailcatcher, playwright |
-| `compose.traefik.yml` | ✅ Traefik producción | ✅ Traefik producción | ✅ Idéntico | Let's Encrypt, Basic Auth |
-| `backend/.dockerignore` | ✅ | ✅ | ✅ Idéntico | |
-| `frontend/.dockerignore` | ✅ `node_modules`, `dist` | ⚠️→✅ | ✅ Corregido | Agregado `.svelte-kit`, `build` |
-| `frontend/nginx.conf` | ✅ SPA routing | ✅ SPA routing | ✅ Idéntico | |
-| `frontend/nginx-backend-not-found.conf` | ✅ | ✅ | ✅ Idéntico | |
-| Scripts Docker (`scripts/*.sh`) | ✅ 3 scripts | ✅ 3 scripts | ✅ Idénticos | test.sh, test-local.sh, generate-client.sh |
-| Scripts backend (`backend/scripts/*.sh`) | ✅ 5 scripts | ✅ 5 scripts | ✅ Idénticos | prestart, test, tests-start, lint, format |
+| `backend/Dockerfile` | ✅ Python 3.10 + uv | ✅ Python 3.10 + uv | ✅ Identical | |
+| `frontend/Dockerfile` | ✅ Bun + Nginx multi-stage | ✅ Bun + Nginx multi-stage | ✅ Adapted | `dist/` → `build/` (SvelteKit adapter-static output) |
+| `frontend/Dockerfile.playwright` | ✅ Playwright + Bun | ✅ Playwright + Bun | ✅ Identical | |
+| `compose.yml` | ✅ 5 services | ✅ 5 services | ✅ Identical | db, adminer, prestart, backend, frontend |
+| `compose.override.yml` | ✅ Dev overrides | ✅ Dev overrides | ✅ Identical | proxy, mailcatcher, playwright |
+| `compose.traefik.yml` | ✅ Traefik production | ✅ Traefik production | ✅ Identical | Let's Encrypt, Basic Auth |
+| `backend/.dockerignore` | ✅ | ✅ | ✅ Identical | |
+| `frontend/.dockerignore` | ✅ `node_modules`, `dist` | ⚠️→✅ | ✅ Fixed | Added `.svelte-kit`, `build` |
+| `frontend/nginx.conf` | ✅ SPA routing | ✅ SPA routing | ✅ Identical | |
+| `frontend/nginx-backend-not-found.conf` | ✅ | ✅ | ✅ Identical | |
+| Docker scripts (`scripts/*.sh`) | ✅ 3 scripts | ✅ 3 scripts | ✅ Identical | test.sh, test-local.sh, generate-client.sh |
+| Backend scripts (`backend/scripts/*.sh`) | ✅ 5 scripts | ✅ 5 scripts | ✅ Identical | prestart, test, tests-start, lint, format |
 
 ---
 
-## 1.2 — Comparación detallada de Dockerfiles
+## 1.2 — Detailed Dockerfile Comparison
 
 ### `frontend/Dockerfile`
 
-| Aspecto | React | Svelte | ¿Coincide? |
+| Aspect | React | Svelte | Match? |
 |---------|-------|--------|------------|
-| Imagen base (build) | `oven/bun:1` | `oven/bun:1` | ✅ |
-| Imagen base (prod) | `nginx:1` | `nginx:1` | ✅ |
-| Multi-stage | Sí (2 stages) | Sí (2 stages) | ✅ |
-| Optimización capas | COPY package*.json primero | COPY package*.json primero | ✅ |
+| Base image (build) | `oven/bun:1` | `oven/bun:1` | ✅ |
+| Base image (prod) | `nginx:1` | `nginx:1` | ✅ |
+| Multi-stage | Yes (2 stages) | Yes (2 stages) | ✅ |
+| Layer optimization | COPY package*.json first | COPY package*.json first | ✅ |
 | Build command | `bun run build` | `bun run build` | ✅ |
 | ARG VITE_API_URL | ✅ | ✅ | ✅ |
-| Output dir | `/app/frontend/dist/` | `/app/frontend/build/` | 🔄 Diferencia intencional (adapter-static produce `build/`) |
-| Nginx config | Copia nginx.conf + backend-not-found | Copia nginx.conf + backend-not-found | ✅ |
-| Usuario no-root | No (nginx default) | No (nginx default) | ✅ |
+| Output dir | `/app/frontend/dist/` | `/app/frontend/build/` | 🔄 Intentional difference (adapter-static produces `build/`) |
+| Nginx config | Copies nginx.conf + backend-not-found | Copies nginx.conf + backend-not-found | ✅ |
+| Non-root user | No (nginx default) | No (nginx default) | ✅ |
 
-### `backend/Dockerfile` — Idéntico en ambos proyectos
+### `backend/Dockerfile` — Identical in both projects
 
-### `frontend/Dockerfile.playwright` — Idéntico en ambos proyectos
+### `frontend/Dockerfile.playwright` — Identical in both projects
 
 ---
 
-## 1.3 — Comparación de docker-compose
+## 1.3 — docker-compose Comparison
 
-### `compose.yml` — Idéntico línea por línea
+### `compose.yml` — Identical line by line
 
-| Aspecto | React | Svelte | ¿Coincide? |
+| Aspect | React | Svelte | Match? |
 |---------|-------|--------|------------|
-| Servicios | db, adminer, prestart, backend, frontend | Idénticos | ✅ |
-| Puertos mapeados | No (Traefik en prod) | Idénticos | ✅ |
-| Volúmenes | app-db-data, htmlcov | Idénticos | ✅ |
-| env_file | `.env` | Idéntico | ✅ |
-| depends_on | db healthy, prestart completed | Idénticos | ✅ |
-| Health checks | backend: curl health-check, db: pg_isready | Idénticos | ✅ |
-| Restart policy | always (prod) | Idéntico | ✅ |
-| Networks | traefik-public (external), default | Idénticos | ✅ |
-| Traefik labels | Completas (HTTP→HTTPS, cert resolver) | Idénticas | ✅ |
-| Build args frontend | VITE_API_URL, NODE_ENV | Idénticos | ✅ |
+| Services | db, adminer, prestart, backend, frontend | Identical | ✅ |
+| Mapped ports | No (Traefik in prod) | Identical | ✅ |
+| Volumes | app-db-data, htmlcov | Identical | ✅ |
+| env_file | `.env` | Identical | ✅ |
+| depends_on | db healthy, prestart completed | Identical | ✅ |
+| Health checks | backend: curl health-check, db: pg_isready | Identical | ✅ |
+| Restart policy | always (prod) | Identical | ✅ |
+| Networks | traefik-public (external), default | Identical | ✅ |
+| Traefik labels | Complete (HTTP→HTTPS, cert resolver) | Identical | ✅ |
+| Build args frontend | VITE_API_URL, NODE_ENV | Identical | ✅ |
 
-### `compose.override.yml` — Idéntico línea por línea
+### `compose.override.yml` — Identical line by line
 
-### `compose.traefik.yml` — Idéntico línea por línea
+### `compose.traefik.yml` — Identical line by line
 
 ---
 
-## 1.4 — Inventario de documentación
+## 1.4 — Documentation Inventory
 
-| Archivo | React | Svelte | Estado | Notas |
+| File | React | Svelte | Status | Notes |
 |---------|-------|--------|--------|-------|
-| `README.md` (raíz) | ✅ | ✅ | ✅ Adaptado | Svelte menciona SvelteKit, shadcn-svelte, etc. Incluye sección extra "First-time Setup" |
-| `frontend/README.md` | ✅ | ⚠️→✅ | ✅ Corregido | Adaptado a SvelteKit. Se agregó sección "Removing the frontend" |
-| `backend/README.md` | ✅ | ✅ | ✅ Idéntico | |
-| `deployment.md` | ✅ | ✅ | ✅ Idéntico | |
-| `development.md` | ✅ | ✅ | ✅ Adaptado | Svelte tiene sección extra "First-time Local Setup" |
-| `SECURITY.md` | ✅ | ✅ | ✅ Adaptado | Svelte redirige issues de backend al repo original |
-| `LICENSE` | ✅ MIT | ✅ MIT | ✅ Idéntico | |
-| `release-notes.md` | ✅ Con historial | ❌→✅ | ✅ Creado | Template vacío (el historial de React no aplica a Svelte) |
-| `CLAUDE.md` | ❌ | ✅ | ➕ Extra en Svelte | Guía para Claude Code — adición del proyecto Svelte, no gap |
-| `.pre-commit-config.yaml` | ✅ | ✅ | ⚠️ Diferencia menor | Línea 26: `types: [text]` vs `pass_filenames: false` — no impacta funcionalidad |
-| `.github/dependabot.yml` | ✅ | ✅ | ✅ Idéntico | |
+| `README.md` (root) | ✅ | ✅ | ✅ Adapted | Svelte mentions SvelteKit, shadcn-svelte, etc. Includes extra "First-time Setup" section |
+| `frontend/README.md` | ✅ | ⚠️→✅ | ✅ Fixed | Adapted to SvelteKit. Added "Removing the frontend" section |
+| `backend/README.md` | ✅ | ✅ | ✅ Identical | |
+| `deployment.md` | ✅ | ✅ | ✅ Identical | |
+| `development.md` | ✅ | ✅ | ✅ Adapted | Svelte has extra "First-time Local Setup" section |
+| `SECURITY.md` | ✅ | ✅ | ✅ Adapted | Svelte redirects backend issues to the original repo |
+| `LICENSE` | ✅ MIT | ✅ MIT | ✅ Identical | |
+| `release-notes.md` | ✅ With history | ❌→✅ | ✅ Created | Empty template (React history does not apply to Svelte) |
+| `CLAUDE.md` | ❌ | ✅ | ➕ Extra in Svelte | Guide for Claude Code — Svelte project addition, not a gap |
+| `.pre-commit-config.yaml` | ✅ | ✅ | ⚠️ Minor difference | Line 26: `types: [text]` vs `pass_filenames: false` — does not impact functionality |
+| `.github/dependabot.yml` | ✅ | ✅ | ✅ Identical | |
 
 ---
 
-## 1.5 — Comparación de README (raíz)
+## 1.5 — README Comparison (root)
 
-| Sección | React | Svelte | Estado |
+| Section | React | Svelte | Status |
 |---------|-------|--------|--------|
-| Título/descripción | "Full Stack FastAPI Template" | "Full Stack FastAPI ShadcnSvelte Template" + nota sobre el origen | ✅ Adaptado |
-| CI badges | ✅ 3 badges | ❌ Sin badges | ⚠️ Los badges apuntan al repo original de React — Svelte los omitió intencionalmente |
-| Stack y features | React, TanStack Router, shadcn/ui | SvelteKit 2, Svelte 5, shadcn-svelte, superforms, mode-watcher | ✅ Adaptado |
-| Screenshots | ✅ 5 screenshots | ✅ 5 screenshots (mismas imágenes, links actualizados) | ✅ |
-| How to use (fork/clone) | ✅ | ✅ (URLs actualizadas al repo Svelte) | ✅ Adaptado |
-| Copier | ✅ | ✅ + sección extra "After Generating — First-time Setup" | ✅ Mejorado |
-| Input variables | ✅ | ✅ | ✅ Idéntico |
-| Links a backend/frontend/deployment/development docs | ✅ | ✅ | ✅ |
-| Release Notes reference | ✅ | ❌→✅ | ✅ Agregado |
+| Title/description | "Full Stack FastAPI Template" | "Full Stack FastAPI ShadcnSvelte Template" + note about the origin | ✅ Adapted |
+| CI badges | ✅ 3 badges | ❌ No badges | ⚠️ Badges point to the original React repo — Svelte intentionally omitted them |
+| Stack and features | React, TanStack Router, shadcn/ui | SvelteKit 2, Svelte 5, shadcn-svelte, superforms, mode-watcher | ✅ Adapted |
+| Screenshots | ✅ 5 screenshots | ✅ 5 screenshots (same images, updated links) | ✅ |
+| How to use (fork/clone) | ✅ | ✅ (URLs updated to the Svelte repo) | ✅ Adapted |
+| Copier | ✅ | ✅ + extra "After Generating — First-time Setup" section | ✅ Improved |
+| Input variables | ✅ | ✅ | ✅ Identical |
+| Links to backend/frontend/deployment/development docs | ✅ | ✅ | ✅ |
+| Release Notes reference | ✅ | ❌→✅ | ✅ Added |
 | License | ✅ | ✅ | ✅ |
 
 ---
 
 ## 1.6 — CI/CD Workflows
 
-| Workflow | React | Svelte | Estado |
+| Workflow | React | Svelte | Status |
 |----------|-------|--------|--------|
-| `test-docker-compose.yml` | ✅ | ✅ | ✅ Idéntico |
-| `test-backend.yml` | ✅ | ✅ | ✅ Idéntico |
-| `playwright.yml` | ✅ | ✅ | ✅ Idéntico |
-| `deploy-staging.yml` | ✅ | ✅ | ✅ Idéntico |
-| `deploy-production.yml` | ✅ | ✅ | ✅ Idéntico |
-| `pre-commit.yml` | ✅ | ✅ | ✅ Idéntico |
-| `latest-changes.yml` | ✅ | ✅ | ✅ Idéntico |
-| `labeler.yml` | ✅ | ✅ | ✅ Idéntico |
-| `add-to-project.yml` | ✅ | ✅ | ✅ Idéntico |
-| `detect-conflicts.yml` | ✅ | ✅ | ✅ Idéntico |
-| `issue-manager.yml` | ✅ | ✅ | ✅ Idéntico |
-| `smokeshow.yml` | ✅ | ✅ | ✅ Idéntico |
+| `test-docker-compose.yml` | ✅ | ✅ | ✅ Identical |
+| `test-backend.yml` | ✅ | ✅ | ✅ Identical |
+| `playwright.yml` | ✅ | ✅ | ✅ Identical |
+| `deploy-staging.yml` | ✅ | ✅ | ✅ Identical |
+| `deploy-production.yml` | ✅ | ✅ | ✅ Identical |
+| `pre-commit.yml` | ✅ | ✅ | ✅ Identical |
+| `latest-changes.yml` | ✅ | ✅ | ✅ Identical |
+| `labeler.yml` | ✅ | ✅ | ✅ Identical |
+| `add-to-project.yml` | ✅ | ✅ | ✅ Identical |
+| `detect-conflicts.yml` | ✅ | ✅ | ✅ Identical |
+| `issue-manager.yml` | ✅ | ✅ | ✅ Identical |
+| `smokeshow.yml` | ✅ | ✅ | ✅ Identical |
 
 ---
 
-## POST-CORRECCIÓN
+## POST-FIX
 
-### Acciones realizadas
+### Actions Taken
 
-| Acción | Archivo | Tipo | Detalle |
+| Action | File | Type | Detail |
 |--------|---------|------|---------|
-| Creado | `release-notes.md` | nuevo | Template vacío para el workflow `latest-changes.yml` |
-| Modificado | `frontend/.dockerignore` | modificado | Agregado `.svelte-kit` y `build` (directorios SvelteKit) |
-| Modificado | `frontend/README.md` | modificado | Agregada sección "Removing the frontend" |
-| Modificado | `README.md` (raíz) | modificado | Agregada referencia a `release-notes.md` |
+| Created | `release-notes.md` | new | Empty template for the `latest-changes.yml` workflow |
+| Modified | `frontend/.dockerignore` | modified | Added `.svelte-kit` and `build` (SvelteKit directories) |
+| Modified | `frontend/README.md` | modified | Added "Removing the frontend" section |
+| Modified | `README.md` (root) | modified | Added reference to `release-notes.md` |
 
-### Verificaciones realizadas
+### Verifications Performed
 
-| Check | Resultado |
+| Check | Result |
 |-------|-----------|
-| `docker compose config` | ✅ Válido (warning esperado: variable `CI` no seteada) |
-| `docker compose -f compose.traefik.yml config` | ⚠️ Requiere variables (`USERNAME`, `HASHED_PASSWORD`, `DOMAIN`, `EMAIL`) — esperado, igual que React |
-| Sintaxis Dockerfiles | ✅ Sin errores |
+| `docker compose config` | ✅ Valid (expected warning: `CI` variable not set) |
+| `docker compose -f compose.traefik.yml config` | ⚠️ Requires variables (`USERNAME`, `HASHED_PASSWORD`, `DOMAIN`, `EMAIL`) — expected, same as React |
+| Dockerfile syntax | ✅ No errors |
 
-### TODOs pendientes
+### Pending TODOs
 
-1. **CI badges en README**: El README de Svelte no incluye badges de CI. Se pueden agregar cuando el repo tenga sus propios workflows ejecutándose (los badges del repo React no aplican).
+1. **CI badges in README**: The Svelte README does not include CI badges. They can be added once the repo has its own workflows running (the React repo badges do not apply).
 
-2. **`.pre-commit-config.yaml` línea 26**: Diferencia menor (`types: [text]` en React vs `pass_filenames: false` en Svelte). No impacta funcionalidad. Evaluar si alinear.
+2. **`.pre-commit-config.yaml` line 26**: Minor difference (`types: [text]` in React vs `pass_filenames: false` in Svelte). Does not impact functionality. Evaluate whether to align.
 
-3. **Secrets de GitHub Actions**: Los workflows de deploy requieren configurar secrets en el repo:
-   - `LATEST_CHANGES` (para latest-changes.yml)
+3. **GitHub Actions Secrets**: Deploy workflows require configuring secrets in the repo:
+   - `LATEST_CHANGES` (for latest-changes.yml)
    - `DOMAIN_STAGING`, `DOMAIN_PRODUCTION`
    - `STACK_NAME_STAGING`, `STACK_NAME_PRODUCTION`
    - `SECRET_KEY`, `POSTGRES_PASSWORD`, `FIRST_SUPERUSER_PASSWORD`
-   - Etc. (ver `deployment.md` para lista completa)
+   - Etc. (see `deployment.md` for full list)
 
-4. **Docker build test**: No se ejecutó `docker build` completo (requiere Docker daemon activo y puede tomar tiempo). Se recomienda verificar manualmente con `docker compose build`.
+4. **Docker build test**: A full `docker build` was not executed (requires active Docker daemon and may take time). Manual verification with `docker compose build` is recommended.
 
-5. **Screenshots**: Las imágenes en `img/` del README referencian screenshots del dashboard. Verificar que correspondan a la versión SvelteKit (podrían ser los mismos si la UI es idéntica).
+5. **Screenshots**: The images in `img/` referenced by the README are dashboard screenshots. Verify they correspond to the SvelteKit version (they may be the same if the UI is identical).
