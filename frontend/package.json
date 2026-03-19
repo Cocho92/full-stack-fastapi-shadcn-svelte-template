@@ -22,7 +22,7 @@
     "@tanstack/svelte-query": "^5.74.0",
     "@tanstack/svelte-query-devtools": "^5.74.0",
     "@tanstack/svelte-table": "^8.21.3",
-    "axios": "1.13.2",
+    "axios": "1.13.6",
     "bits-ui": "^2.14.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
